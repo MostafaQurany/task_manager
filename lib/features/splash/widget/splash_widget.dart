@@ -2,10 +2,10 @@
 import 'package:flutter/material.dart';
 
 class SplashWidget extends StatelessWidget {
+  const SplashWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Text('Splash Widget'),
-    );
+    return const Text('Splash Widget');
   }
 }

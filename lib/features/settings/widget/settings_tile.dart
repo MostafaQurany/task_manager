@@ -72,7 +72,7 @@ class SettingsTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailingWidget != null) trailingWidget,
+            ?trailingWidget,
           ],
         ),
       ),

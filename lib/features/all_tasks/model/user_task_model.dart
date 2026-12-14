@@ -40,4 +40,41 @@ class UserTaskModel {
     this.versions = const [],
     this.description,
   });
+
+  UserTaskModel copyWith({
+    String? id,
+    String? title,
+    String? category,
+    String? dueDate,
+    bool? isDone,
+    bool? isUrgent,
+    Color? priorityColor,
+    TaskStatus? status,
+    String? blockedByTaskTitle,
+    WaitingOn? waitingOn,
+    String? clientName,
+    String? serviceName,
+    List<CommentModel>? comments,
+    List<TaskVersionModel>? versions,
+    String? description,
+  }) {
+    return UserTaskModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      dueDate: dueDate ?? this.dueDate,
+      isDone: isDone ?? this.isDone,
+      isUrgent: isUrgent ?? this.isUrgent,
+      priorityColor: priorityColor ?? this.priorityColor,
+      status: status ?? this.status,
+      blockedByTaskTitle: blockedByTaskTitle ?? this.blockedByTaskTitle,
+      waitingOn: waitingOn ?? this.waitingOn,
+      clientName: clientName ?? this.clientName,
+      serviceName: serviceName ?? this.serviceName,
+      comments: comments ?? this.comments,
+      versions: versions ?? this.versions,
+      description: description ?? this.description,
+    );
+  }
 }
+

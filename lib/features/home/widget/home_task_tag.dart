@@ -1,8 +1,4 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:task_manager/core/theme/app_colors.dart';
 
 class TaskTag {
   final String text;

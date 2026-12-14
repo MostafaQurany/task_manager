@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:task_manager/core/models/task_status.dart';
+import 'package:task_manager/core/models/waiting_on.dart';
+import 'package:task_manager/core/services/task_serverpod_service.dart';
+import 'package:task_manager/core/theme/app_colors.dart';
+import 'package:task_manager/features/all_tasks/model/user_task_model.dart';
+import 'package:task_manager/features/all_tasks/providers/tasks_provider.dart';
 import 'package:task_manager/features/task/widget/create_task_save_button.dart';
 import 'package:task_manager/features/task/widget/create_task_success_dialog.dart';
 import 'package:task_manager/features/task/widget/create_task_view_assign_people.dart';
@@ -12,14 +19,14 @@ import 'package:task_manager/features/task/widget/create_task_view_timer.dart';
 
 enum DayFilter { am, pm }
 
-class CreateTaskView extends StatefulWidget {
+class CreateTaskView extends ConsumerStatefulWidget {
   const CreateTaskView({super.key});
 
   @override
-  State<CreateTaskView> createState() => _CreateTaskViewState();
+  ConsumerState<CreateTaskView> createState() => _CreateTaskViewState();
 }
 
-class _CreateTaskViewState extends State<CreateTaskView> {
+class _CreateTaskViewState extends ConsumerState<CreateTaskView> {
   final ValueNotifier<DayFilter> _selectedFilter = ValueNotifier<DayFilter>(
     DayFilter.am,
   );
@@ -38,7 +45,7 @@ class _CreateTaskViewState extends State<CreateTaskView> {
     super.dispose();
   }
 
-  void _onSaveTask() {
+  void _onSaveTask() async {
     final isContentValid = _contentKey.currentState?.validate() ?? false;
     if (!isContentValid) return;
 
@@ -53,6 +60,50 @@ class _CreateTaskViewState extends State<CreateTaskView> {
     final endTime = _timerKey.currentState?.endTime;
     final description = _contentKey.currentState?.description ?? '';
     final checklist = _contentKey.currentState?.checklist ?? [];
+
+    final title = description.isNotEmpty
+        ? (description.length > 30
+            ? '${description.substring(0, 30)}...'
+            : description)
+        : 'New Deliverable Task';
+
+    // Persist via Serverpod service asynchronously
+    try {
+      final service = ref.read(taskServerpodServiceProvider);
+      final createdTask = await service.createTask(
+        title: title,
+        description: description,
+        category: serviceName ?? 'General',
+        dueDate: endDate ?? startDate,
+        isUrgent: false,
+        priorityColor: AppColors.primary,
+        status: TaskStatus.inProgress,
+        waitingOn: WaitingOn.none,
+        clientId: companyIndex != null ? companyIndex + 1 : null,
+      );
+      ref.read(serverpodTasksProvider.notifier).addCreatedTask(createdTask);
+    } catch (_) {
+      // Local optimistic fallback
+      final localTask = UserTaskModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        title: title,
+        category: serviceName ?? 'General',
+        dueDate: endDate != null
+            ? '${endDate.day}/${endDate.month}'
+            : 'Today',
+        isDone: false,
+        isUrgent: false,
+        priorityColor: AppColors.primary,
+        status: TaskStatus.inProgress,
+        clientName: companyIndex != null ? 'Client ${companyIndex + 1}' : null,
+        serviceName: serviceName,
+        blockedByTaskTitle: blockedByTaskTitle,
+        description: description,
+      );
+      ref.read(serverpodTasksProvider.notifier).addCreatedTask(localTask);
+    }
+
+    if (!mounted) return;
 
     showDialog(
       context: context,
@@ -70,6 +121,7 @@ class _CreateTaskViewState extends State<CreateTaskView> {
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

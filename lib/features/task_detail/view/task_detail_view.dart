@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:task_manager/core/models/comment_model.dart';
 import 'package:task_manager/core/models/task_status.dart';
@@ -6,6 +7,7 @@ import 'package:task_manager/core/models/task_version_model.dart';
 import 'package:task_manager/core/models/waiting_on.dart';
 import 'package:task_manager/core/theme/app_colors.dart';
 import 'package:task_manager/features/all_tasks/model/user_task_model.dart';
+import 'package:task_manager/features/all_tasks/providers/tasks_provider.dart';
 import '../widget/task_action_buttons.dart';
 import '../widget/task_comments_section.dart';
 import '../widget/task_detail_header.dart';
@@ -13,16 +15,16 @@ import '../widget/task_detail_meta_card.dart';
 import '../widget/task_status_stepper.dart';
 import '../widget/task_version_history.dart';
 
-class TaskDetailView extends StatefulWidget {
+class TaskDetailView extends ConsumerStatefulWidget {
   final UserTaskModel? task;
 
   const TaskDetailView({super.key, this.task});
 
   @override
-  State<TaskDetailView> createState() => _TaskDetailViewState();
+  ConsumerState<TaskDetailView> createState() => _TaskDetailViewState();
 }
 
-class _TaskDetailViewState extends State<TaskDetailView> {
+class _TaskDetailViewState extends ConsumerState<TaskDetailView> {
   late TaskStatus _currentStatus;
   late List<CommentModel> _comments;
   late List<TaskVersionModel> _versions;
@@ -92,6 +94,13 @@ class _TaskDetailViewState extends State<TaskDetailView> {
       }
     });
 
+    if (widget.task != null) {
+      ref.read(serverpodTasksProvider.notifier).updateTaskStatus(
+            widget.task!.id,
+            newStatus,
+          );
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Workflow updated to: ${newStatus.label}'),
@@ -99,6 +108,18 @@ class _TaskDetailViewState extends State<TaskDetailView> {
         duration: const Duration(seconds: 2),
       ),
     );
+  }
+
+  void _onCommentAdded(CommentModel comment) {
+    setState(() => _comments.insert(0, comment));
+    if (widget.task != null) {
+      ref.read(serverpodTasksProvider.notifier).addComment(
+            taskId: widget.task!.id,
+            text: comment.body,
+            isClientVisible: comment.isClientVisible,
+            authorName: comment.authorName,
+          );
+    }
   }
 
   @override
@@ -150,9 +171,7 @@ class _TaskDetailViewState extends State<TaskDetailView> {
                       SizedBox(height: 16.h),
                       TaskCommentsSection(
                         initialComments: _comments,
-                        onCommentAdded: (comment) {
-                          setState(() => _comments.insert(0, comment));
-                        },
+                        onCommentAdded: _onCommentAdded,
                       ),
                       SizedBox(height: 30.h),
                     ],
@@ -183,3 +202,4 @@ class _TaskDetailViewState extends State<TaskDetailView> {
     );
   }
 }
+

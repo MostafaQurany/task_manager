@@ -36,6 +36,9 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  serverpod_flutter: 3.5.0-beta.9
+  task_manager_backend_client:
+    path: ../backend/task_manager_backend_client
   flutter_riverpod: ^3.3.2
   riverpod_annotation: ^4.0.3
   freezed_annotation: ^3.1.0

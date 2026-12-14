@@ -116,17 +116,15 @@ class _CreateTaskViewTimerPickersState extends State<CreateTaskViewTimerPickers>
             }
           }
         },
-        child: Container(
-          child: Stack(
-            children: [
-              // Front Face (Date Picker)
-              _buildDatePicker(isDateVisible),
-              // Back Face (Time Picker)
-              _buildTimePicker(!isDateVisible),
-              // Flip overlay with 3D effect
-              _buildFlipOverlay(),
-            ],
-          ),
+        child: Stack(
+          children: [
+            // Front Face (Date Picker)
+            _buildDatePicker(isDateVisible),
+            // Back Face (Time Picker)
+            _buildTimePicker(!isDateVisible),
+            // Flip overlay with 3D effect
+            _buildFlipOverlay(),
+          ],
         ),
       ),
     );
